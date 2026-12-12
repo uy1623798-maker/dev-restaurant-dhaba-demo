@@ -1,8 +1,26 @@
 const menuButton = document.querySelector('.hamburger');
 const introScreen = document.getElementById('intro-screen');
-const closeIntro = () => { introScreen.classList.add('closed'); window.setTimeout(() => introScreen.remove(), 700); };
+const introVideo = introScreen.querySelector('video');
+let introTimer;
+const closeIntro = () => {
+  introScreen.classList.add('closed');
+  introVideo.pause();
+  window.clearTimeout(introTimer);
+};
+const scheduleIntroClose = () => {
+  window.clearTimeout(introTimer);
+  introTimer = window.setTimeout(closeIntro, 12000);
+};
 document.getElementById('skip-intro').addEventListener('click', closeIntro);
-window.setTimeout(closeIntro, 6500);
+introVideo.addEventListener('playing', scheduleIntroClose);
+// Keep a way forward if the browser cannot play video.
+introTimer = window.setTimeout(closeIntro, 15000);
+document.getElementById('watch-intro').addEventListener('click', () => {
+  introScreen.classList.remove('closed');
+  introVideo.currentTime = 0;
+  introVideo.play().catch(scheduleIntroClose);
+  scheduleIntroClose();
+});
 const navLinks = document.querySelector('.nav-links');
 menuButton.addEventListener('click', () => {
   const open = navLinks.classList.toggle('open');
