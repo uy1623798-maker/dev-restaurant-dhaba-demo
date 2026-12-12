@@ -7,19 +7,17 @@ const closeIntro = () => {
   introVideo.pause();
   window.clearTimeout(introTimer);
 };
-const scheduleIntroClose = () => {
-  window.clearTimeout(introTimer);
-  introTimer = window.setTimeout(closeIntro, 12000);
-};
 document.getElementById('skip-intro').addEventListener('click', closeIntro);
-introVideo.addEventListener('playing', scheduleIntroClose);
+introVideo.addEventListener('ended', closeIntro);
 // Keep a way forward if the browser cannot play video.
-introTimer = window.setTimeout(closeIntro, 15000);
+introVideo.addEventListener('error', () => { introTimer = window.setTimeout(closeIntro, 3000); });
+introTimer = window.setTimeout(() => {
+  if (introVideo.paused && introVideo.currentTime === 0) closeIntro();
+}, 12000);
 document.getElementById('watch-intro').addEventListener('click', () => {
   introScreen.classList.remove('closed');
   introVideo.currentTime = 0;
-  introVideo.play().catch(scheduleIntroClose);
-  scheduleIntroClose();
+  introVideo.play().catch(() => { introTimer = window.setTimeout(closeIntro, 3000); });
 });
 const navLinks = document.querySelector('.nav-links');
 menuButton.addEventListener('click', () => {
