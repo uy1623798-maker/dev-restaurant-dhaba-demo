@@ -8,6 +8,17 @@ const closeIntro = () => {
   window.clearTimeout(introTimer);
 };
 document.getElementById('skip-intro').addEventListener('click', closeIntro);
+introScreen.addEventListener('wheel', closeIntro, { passive: true });
+let touchStartY = null;
+introScreen.addEventListener('touchstart', (event) => {
+  touchStartY = event.touches[0]?.clientY ?? null;
+}, { passive: true });
+introScreen.addEventListener('touchmove', (event) => {
+  if (touchStartY !== null && Math.abs(event.touches[0].clientY - touchStartY) > 25) closeIntro();
+}, { passive: true });
+window.addEventListener('keydown', (event) => {
+  if (!introScreen.classList.contains('closed') && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(event.key)) closeIntro();
+});
 introVideo.addEventListener('ended', closeIntro);
 // Keep a way forward if the browser cannot play video.
 introVideo.addEventListener('error', () => { introTimer = window.setTimeout(closeIntro, 3000); });
